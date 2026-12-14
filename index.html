@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>סטודיו אור | צילום אמנותי</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f0f10;
+      --bg-soft: #18181a;
+      --card: #1f1f22;
+      --text: #ece9e4;
+      --muted: #a09c96;
+      --accent: #d4a373;
+      --accent-dark: #b8875a;
+      --radius: 14px;
+      --max: 1200px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Heebo', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+    h1, h2, h3 { font-family: 'Frank Ruhl Libre', serif; font-weight: 700; line-height: 1.2; }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    .container { width: min(var(--max), 92%); margin-inline: auto; }
+    section { padding: 110px 0; }
+    .eyebrow {
+      color: var(--accent);
+      letter-spacing: 3px;
+      font-size: .85rem;
+      font-weight: 500;
+      margin-bottom: 12px;
+      display: block;
+    }
+    .section-title { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 18px; }
+    .section-head { text-align: center; max-width: 640px; margin: 0 auto 60px; }
+    .section-head p { color: var(--muted); }
+
+    .btn {
+      display: inline-block;
+      padding: 14px 34px;
+      border-radius: 999px;
+      font-weight: 500;
+      transition: .3s;
+      cursor: pointer;
+      border: 1px solid var(--accent);
+      font-family: inherit;
+      font-size: 1rem;
+    }
+    .btn-primary { background: var(--accent); color: #111; }
+    .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+    .btn-ghost { color: var(--text); background: transparent; border-color: rgba(255,255,255,.4); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ---------- Header ---------- */
+    header {
+      position: fixed; inset: 0 0 auto 0; z-index: 50;
+      transition: background .3s, padding .3s;
+      padding: 22px 0;
+    }
+    header.scrolled { background: rgba(15,15,16,.92); backdrop-filter: blur(10px); padding: 14px 0; }
+    .nav { display: flex; align-items: center; justify-content: space-between; }
+    .logo { font-family: 'Frank Ruhl Libre', serif; font-size: 1.6rem; font-weight: 700; }
+    .logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 34px; list-style: none; }
+    .nav-links a { color: var(--muted); transition: color .2s; font-size: .98rem; }
+    .nav-links a:hover { color: var(--accent); }
+    .menu-toggle { display: none; background: none; border: 0; color: var(--text); font-size: 1.8rem; cursor: pointer; }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      background:
+        linear-gradient(to left, rgba(15,15,16,.25), rgba(15,15,16,.85) 70%),
+        url('https://picsum.photos/seed/studio-or-hero/1920/1080') center/cover no-repeat;
+      padding: 0;
+    }
+    .hero-content { max-width: 620px; }
+    .hero h1 { font-size: clamp(2.6rem, 6vw, 4.6rem); margin-bottom: 22px; }
+    .hero h1 em { color: var(--accent); font-style: normal; }
+    .hero p { font-size: 1.15rem; color: #d6d2cc; margin-bottom: 38px; }
+    .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; }
+    .hero-stats { display: flex; gap: 48px; margin-top: 60px; }
+    .hero-stats strong { display: block; font-size: 2rem; font-family: 'Frank Ruhl Libre', serif; color: var(--accent); }
+    .hero-stats span { color: var(--muted); font-size: .9rem; }
+
+    /* ---------- About ---------- */
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center; }
+    .about-img { position: relative; }
+    .about-img img { border-radius: var(--radius); aspect-ratio: 4/5; object-fit: cover; width: 100%; }
+    .about-img::after {
+      content: ''; position: absolute; inset: 24px -24px -24px 24px;
+      border: 1px solid var(--accent); border-radius: var(--radius); z-index: -1;
+    }
+    .about-text p { color: var(--muted); margin-bottom: 18px; }
+    .signature { font-family: 'Frank Ruhl Libre', serif; font-size: 1.5rem; color: var(--accent); margin-top: 10px; }
+
+    /* ---------- Gallery ---------- */
+    .gallery-section { background: var(--bg-soft); }
+    .filters { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 44px; }
+    .filter-btn {
+      background: transparent; color: var(--muted); border: 1px solid #333;
+      padding: 8px 22px; border-radius: 999px; cursor: pointer; font-family: inherit; font-size: .95rem; transition: .25s;
+    }
+    .filter-btn:hover { color: var(--text); border-color: #555; }
+    .filter-btn.active { background: var(--accent); color: #111; border-color: var(--accent); }
+    .gallery { columns: 3 280px; column-gap: 18px; }
+    .gallery-item {
+      break-inside: avoid; margin-bottom: 18px; position: relative; overflow: hidden;
+      border-radius: var(--radius); cursor: zoom-in;
+    }
+    .gallery-item img { width: 100%; transition: transform .6s ease; }
+    .gallery-item:hover img { transform: scale(1.06); }
+    .gallery-item .caption {
+      position: absolute; inset: auto 0 0 0; padding: 40px 20px 18px;
+      background: linear-gradient(transparent, rgba(0,0,0,.8));
+      opacity: 0; transform: translateY(10px); transition: .35s;
+    }
+    .gallery-item:hover .caption { opacity: 1; transform: none; }
+    .caption h3 { font-size: 1.15rem; }
+    .caption span { color: var(--accent); font-size: .85rem; }
+    .gallery-item.hidden { display: none; }
+
+    /* ---------- Lightbox ---------- */
+    .lightbox {
+      position: fixed; inset: 0; background: rgba(0,0,0,.94); z-index: 100;
+      display: none; align-items: center; justify-content: center; padding: 30px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-height: 85vh; max-width: 90vw; border-radius: 8px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+    .lb-btn {
+      position: absolute; background: rgba(255,255,255,.08); border: 0; color: #fff;
+      width: 52px; height: 52px; border-radius: 50%; font-size: 1.6rem; cursor: pointer; transition: .2s;
+    }
+    .lb-btn:hover { background: var(--accent); color: #111; }
+    .lb-close { top: 24px; left: 24px; }
+    .lb-prev { right: 24px; top: 50%; transform: translateY(-50%); }
+    .lb-next { left: 24px; top: 50%; transform: translateY(-50%); }
+    .lb-caption { position: absolute; bottom: 24px; inset-inline: 0; text-align: center; color: var(--muted); }
+
+    /* ---------- Services ---------- */
+    .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+    .service-card {
+      background: var(--card); border-radius: var(--radius); padding: 40px 32px;
+      border: 1px solid #2a2a2e; transition: .3s; display: flex; flex-direction: column;
+    }
+    .service-card:hover { transform: translateY(-6px); border-color: var(--accent); }
+    .service-card.featured { border-color: var(--accent); position: relative; }
+    .service-card.featured::before {
+      content: 'הכי פופולרי'; position: absolute; top: -13px; right: 28px;
+      background: var(--accent); color: #111; font-size: .8rem; font-weight: 700; padding: 3px 14px; border-radius: 999px;
+    }
+    .service-icon { font-size: 2.2rem; margin-bottom: 18px; }
+    .service-card h3 { font-size: 1.5rem; margin-bottom: 10px; }
+    .service-card > p { color: var(--muted); margin-bottom: 22px; }
+    .price { font-size: 2.2rem; font-family: 'Frank Ruhl Libre', serif; color: var(--accent); margin-bottom: 18px; }
+    .price small { font-size: 1rem; color: var(--muted); font-family: 'Heebo', sans-serif; }
+    .service-card ul { list-style: none; margin-bottom: 30px; flex: 1; }
+    .service-card li { padding: 8px 0; border-bottom: 1px solid #2a2a2e; color: #cfcbc5; font-size: .95rem; }
+    .service-card li::before { content: '✓'; color: var(--accent); margin-left: 10px; }
+    .service-card .btn { text-align: center; }
+
+    /* ---------- Testimonials ---------- */
+    .testimonials { background: var(--bg-soft); }
+    .testimonial-slider { max-width: 760px; margin: 0 auto; text-align: center; position: relative; min-height: 230px; }
+    .testimonial { position: absolute; inset: 0; opacity: 0; transition: opacity .8s; pointer-events: none; }
+    .testimonial.active { opacity: 1; position: relative; pointer-events: auto; }
+    .testimonial blockquote { font-family: 'Frank Ruhl Libre', serif; font-size: clamp(1.3rem, 2.5vw, 1.75rem); line-height: 1.6; margin-bottom: 26px; }
+    .testimonial blockquote::before { content: '״'; color: var(--accent); font-size: 3rem; display: block; line-height: .6; }
+    .testimonial cite { font-style: normal; color: var(--accent); font-weight: 500; }
+    .testimonial cite span { color: var(--muted); font-weight: 300; }
+    .dots { display: flex; justify-content: center; gap: 10px; margin-top: 30px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #444; border: 0; cursor: pointer; transition: .3s; }
+    .dot.active { background: var(--accent); width: 28px; border-radius: 6px; }
+
+    /* ---------- Contact ---------- */
+    .contact-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 60px; }
+    .contact-info p { color: var(--muted); margin-bottom: 30px; }
+    .info-item { display: flex; gap: 16px; align-items: center; margin-bottom: 20px; }
+    .info-item .ic {
+      width: 48px; height: 48px; border-radius: 50%; background: var(--card);
+      display: grid; place-items: center; font-size: 1.2rem; border: 1px solid #2a2a2e;
+    }
+    .info-item small { color: var(--muted); display: block; font-size: .85rem; }
+    form { background: var(--card); padding: 40px; border-radius: var(--radius); border: 1px solid #2a2a2e; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font-size: .9rem; color: var(--muted); margin-bottom: 6px; }
+    .field input, .field select, .field textarea {
+      width: 100%; background: var(--bg); border: 1px solid #333; color: var(--text);
+      padding: 13px 16px; border-radius: 10px; font-family: inherit; font-size: 1rem; transition: border-color .2s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--accent); }
+    .field textarea { resize: vertical; min-height: 120px; }
+    form .btn { width: 100%; }
+    .form-msg { margin-top: 16px; text-align: center; color: var(--accent); display: none; }
+
+    /* ---------- Footer ---------- */
+    footer { border-top: 1px solid #222; padding: 40px 0; }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+    .socials { display: flex; gap: 12px; }
+    .socials a {
+      width: 42px; height: 42px; border-radius: 50%; border: 1px solid #333;
+      display: grid; place-items: center; color: var(--muted); font-size: .85rem; transition: .25s;
+    }
+    .socials a:hover { border-color: var(--accent); color: var(--accent); }
+    footer small { color: var(--muted); }
+
+    /* ---------- Reveal animation ---------- */
+    .reveal { opacity: 0; transform: translateY(30px); transition: opacity .8s ease, transform .8s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 900px) {
+      .about-grid, .contact-grid { grid-template-columns: 1fr; gap: 50px; }
+      .services-grid { grid-template-columns: 1fr; max-width: 460px; margin-inline: auto; }
+      .about-img::after { inset: 16px -16px -16px 16px; }
+    }
+    @media (max-width: 760px) {
+      section { padding: 80px 0; }
+      .menu-toggle { display: block; }
+      .nav-links {
+        position: fixed; inset: 0 0 0 30%; background: var(--bg-soft);
+        flex-direction: column; padding: 100px 40px; gap: 26px;
+        transform: translateX(100%); transition: transform .35s;
+      }
+      .nav-links.open { transform: none; }
+      .nav-links a { font-size: 1.2rem; }
+      .hero-stats { gap: 28px; }
+      .form-row { grid-template-columns: 1fr; }
+      form { padding: 28px 22px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header id="header">
+    <div class="container nav">
+      <a href="#" class="logo">סטודיו <span>אור</span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#about">אודות</a></li>
+        <li><a href="#gallery">גלריה</a></li>
+        <li><a href="#services">חבילות</a></li>
+        <li><a href="#testimonials">לקוחות</a></li>
+        <li><a href="#contact">צור קשר</a></li>
+      </ul>
+      <button class="menu-toggle" id="menuToggle" aria-label="תפריט">☰</button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <span class="eyebrow">צילום אמנותי · אירועים · טבע</span>
+        <h1>לוכדים את <em>האור</em><br>שמספר את הסיפור שלכם</h1>
+        <p>כל רגע ראוי להיזכר. אני מצלם אנשים, מקומות ורגעים קטנים — ומחזיר אותם אליכם כתמונות שתרצו להסתכל עליהן שוב ושוב.</p>
+        <div class="hero-actions">
+          <a href="#gallery" class="btn btn-primary">לצפייה בגלריה</a>
+          <a href="#contact" class="btn btn-ghost">לתיאום צילום</a>
+        </div>
+        <div class="hero-stats">
+          <div><strong>12+</strong><span>שנות ניסיון</span></div>
+          <div><strong>450</strong><span>אירועים שצולמו</span></div>
+          <div><strong>30</strong><span>מדינות</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about">
+    <div class="container about-grid">
+      <div class="about-img reveal">
+        <img src="https://picsum.photos/seed/studio-or-portrait/800/1000" alt="הצלם עם מצלמה">
+      </div>
+      <div class="about-text reveal">
+        <span class="eyebrow">נעים להכיר</span>
+        <h2 class="section-title">מאחורי העדשה</h2>
+        <p>התחלתי לצלם עם מצלמת פילם ישנה שמצאתי בבית של סבא. מאז, הצילום הפך מתחביב לשפה — דרך להתבונן בעולם בקצב איטי יותר ולשים לב לפרטים שאחרים מפספסים.</p>
+        <p>היום אני מתמחה בצילום פורטרטים, אירועים אינטימיים וצילומי טבע ונוף. הגישה שלי פשוטה: אור טבעי, רגעים אמיתיים ומינימום פוזות. התוצאה היא תמונות שמרגישות כמו זיכרון, לא כמו הפקה.</p>
+        <p>הסטודיו ממוקם בתל אביב, ואני זמין לצילומים בכל הארץ ובחו״ל.</p>
+        <div class="signature">— עומר, סטודיו אור</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <section id="gallery" class="gallery-section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">פורטפוליו</span>
+        <h2 class="section-title">עבודות נבחרות</h2>
+        <p>מבחר קטן מתוך אלפי פריימים. לחצו על תמונה כדי להגדיל אותה.</p>
+      </div>
+      <div class="filters reveal">
+        <button class="filter-btn active" data-filter="all">הכל</button>
+        <button class="filter-btn" data-filter="nature">טבע ונוף</button>
+        <button class="filter-btn" data-filter="portrait">פורטרטים</button>
+        <button class="filter-btn" data-filter="urban">עירוני</button>
+        <button class="filter-btn" data-filter="events">אירועים</button>
+      </div>
+      <div class="gallery" id="gallery-grid"></div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section id="services">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">חבילות צילום</span>
+        <h2 class="section-title">בחרו את החוויה שלכם</h2>
+        <p>כל חבילה כוללת פגישת היכרות, עריכה מקצועית וגלריה דיגיטלית פרטית.</p>
+      </div>
+      <div class="services-grid">
+        <div class="service-card reveal">
+          <div class="service-icon">📷</div>
+          <h3>פורטרט</h3>
+          <p>צילומי תדמית, זוגיות או משפחה באור טבעי.</p>
+          <div class="price">₪850 <small>/ סשן</small></div>
+          <ul>
+            <li>שעה של צילום</li>
+            <li>לוקיישן אחד לבחירה</li>
+            <li>25 תמונות ערוכות</li>
+            <li>מסירה תוך 7 ימים</li>
+          </ul>
+          <a href="#contact" class="btn btn-ghost">להזמנה</a>
+        </div>
+        <div class="service-card featured reveal">
+          <div class="service-icon">💍</div>
+          <h3>אירוע</h3>
+          <p>חתונות קטנות, בר/בת מצווה ואירועים פרטיים.</p>
+          <div class="price">₪4,200 <small>/ אירוע</small></div>
+          <ul>
+            <li>עד 6 שעות צילום</li>
+            <li>צלם משנה</li>
+            <li>400+ תמונות ערוכות</li>
+            <li>אלבום מודפס מעוצב</li>
+          </ul>
+          <a href="#contact" class="btn btn-primary">להזמנה</a>
+        </div>
+        <div class="service-card reveal">
+          <div class="service-icon">🏔️</div>
+          <h3>סדנת צילום</h3>
+          <p>יום שטח בקבוצה קטנה ללימוד צילום נוף ואור.</p>
+          <div class="price">₪590 <small>/ משתתף</small></div>
+          <ul>
+            <li>8 שעות בשטח</li>
+            <li>עד 8 משתתפים</li>
+            <li>מבוא לעריכה בלייטרום</li>
+            <li>ארוחת בוקר בזריחה</li>
+          </ul>
+          <a href="#contact" class="btn btn-ghost">להרשמה</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section id="testimonials" class="testimonials">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">מה אומרים עלינו</span>
+        <h2 class="section-title">לקוחות מספרים</h2>
+      </div>
+      <div class="testimonial-slider reveal">
+        <div class="testimonial active">
+          <blockquote>התמונות מהחתונה שלנו פשוט מרגשות. כל פעם שאנחנו מסתכלים עליהן אנחנו חוזרים לאותו יום. עומר היה כמעט בלתי נראה, ובכל זאת תפס כל רגע.</blockquote>
+          <cite>מאיה ודניאל <span>· חתונה בגליל</span></cite>
+        </div>
+        <div class="testimonial">
+          <blockquote>הסדנה שינתה לי את הדרך שבה אני מסתכל על אור. חזרתי הביתה עם תמונות שלא האמנתי שאני מסוגל לצלם.</blockquote>
+          <cite>יואב ר. <span>· סדנת נוף במכתש רמון</span></cite>
+        </div>
+        <div class="testimonial">
+          <blockquote>צילומי התדמית הכי טבעיים שהיו לי אי פעם. אווירה נינוחה, הרבה צחוק ותוצאה מקצועית לגמרי.</blockquote>
+          <cite>נועה כ. <span>· צילומי תדמית</span></cite>
+        </div>
+      </div>
+      <div class="dots" id="dots"></div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact">
+    <div class="container contact-grid">
+      <div class="contact-info reveal">
+        <span class="eyebrow">בואו נדבר</span>
+        <h2 class="section-title">נתאם צילום?</h2>
+        <p>ספרו לי קצת על מה שאתם מדמיינים, ואחזור אליכם תוך 24 שעות עם רעיונות והצעת מחיר.</p>
+        <div class="info-item"><div class="ic">📍</div><div><small>כתובת הסטודיו</small>רחוב האור 12, תל אביב</div></div>
+        <div class="info-item"><div class="ic">📞</div><div><small>טלפון</small>050-000-0000</div></div>
+        <div class="info-item"><div class="ic">✉️</div><div><small>אימייל</small>hello@studio-or.example</div></div>
+      </div>
+      <form id="contactForm" class="reveal">
+        <div class="form-row">
+          <div class="field"><label for="name">שם מלא</label><input id="name" required></div>
+          <div class="field"><label for="phone">טלפון</label><input id="phone" type="tel" required></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label for="email">אימייל</label><input id="email" type="email"></div>
+          <div class="field">
+            <label for="type">סוג הצילום</label>
+            <select id="type">
+              <option>פורטרט</option>
+              <option>אירוע</option>
+              <option>סדנת צילום</option>
+              <option>אחר</option>
+            </select>
+          </div>
+        </div>
+        <div class="field"><label for="msg">ספרו לי עוד</label><textarea id="msg" placeholder="תאריך, מיקום, רעיונות..."></textarea></div>
+        <button type="submit" class="btn btn-primary">שליחה</button>
+        <div class="form-msg" id="formMsg">תודה! ההודעה התקבלה ואחזור אליכם בהקדם ✨</div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-inner">
+      <a href="#" class="logo">סטודיו <span>אור</span></a>
+      <div class="socials">
+        <a href="#" aria-label="אינסטגרם">IG</a>
+        <a href="#" aria-label="פייסבוק">FB</a>
+        <a href="#" aria-label="ביהאנס">BE</a>
+      </div>
+      <small>© 2026 סטודיו אור · אתר לדוגמה</small>
+    </div>
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <button class="lb-btn lb-close" id="lbClose" aria-label="סגירה">✕</button>
+    <button class="lb-btn lb-prev" id="lbPrev" aria-label="הקודם">›</button>
+    <img id="lbImg" src="" alt="">
+    <button class="lb-btn lb-next" id="lbNext" aria-label="הבא">‹</button>
+    <div class="lb-caption" id="lbCaption"></div>
+  </div>
+
+  <script>
+    // ---------- Gallery data ----------
+    const photos = [
+      { seed: 'mountain-dawn', w: 800, h: 1000, cat: 'nature',   title: 'זריחה בהרים' },
+      { seed: 'city-lights',   w: 800, h: 560,  cat: 'urban',    title: 'אורות העיר' },
+      { seed: 'old-man',       w: 800, h: 1000, cat: 'portrait', title: 'מבט של חיים' },
+      { seed: 'wedding-dance', w: 800, h: 600,  cat: 'events',   title: 'הריקוד הראשון' },
+      { seed: 'desert-dunes',  w: 800, h: 560,  cat: 'nature',   title: 'דיונות במדבר' },
+      { seed: 'street-rain',   w: 800, h: 1100, cat: 'urban',    title: 'גשם ברחוב' },
+      { seed: 'girl-window',   w: 800, h: 620,  cat: 'portrait', title: 'ליד החלון' },
+      { seed: 'forest-fog',    w: 800, h: 1000, cat: 'nature',   title: 'ערפל ביער' },
+      { seed: 'party-lights',  w: 800, h: 560,  cat: 'events',   title: 'חגיגה' },
+      { seed: 'bridge-night',  w: 800, h: 600,  cat: 'urban',    title: 'גשר בלילה' },
+      { seed: 'sea-sunset',    w: 800, h: 1000, cat: 'nature',   title: 'שקיעה בים' },
+      { seed: 'musician',      w: 800, h: 600,  cat: 'portrait', title: 'המוזיקאי' },
+    ];
+    const catNames = { nature: 'טבע ונוף', portrait: 'פורטרטים', urban: 'עירוני', events: 'אירועים' };
+
+    const grid = document.getElementById('gallery-grid');
+    grid.innerHTML = photos.map((p, i) => `
+      <div class="gallery-item" data-cat="${p.cat}" data-index="${i}">
+        <img loading="lazy" src="https://picsum.photos/seed/${p.seed}/${p.w}/${p.h}" alt="${p.title}" width="${p.w}" height="${p.h}">
+        <div class="caption"><h3>${p.title}</h3><span>${catNames[p.cat]}</span></div>
+      </div>`).join('');
+
+    // ---------- Filters ----------
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelector('.filter-btn.active').classList.remove('active');
+        btn.classList.add('active');
+        const f = btn.dataset.filter;
+        document.querySelectorAll('.gallery-item').forEach(item => {
+          item.classList.toggle('hidden', f !== 'all' && item.dataset.cat !== f);
+        });
+      });
+    });
+
+    // ---------- Lightbox ----------
+    const lb = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lbImg');
+    const lbCaption = document.getElementById('lbCaption');
+    let current = 0;
+
+    const visibleIndexes = () =>
+      [...document.querySelectorAll('.gallery-item:not(.hidden)')].map(el => +el.dataset.index);
+
+    function showPhoto(i) {
+      current = i;
+      const p = photos[i];
+      lbImg.src = `https://picsum.photos/seed/${p.seed}/${p.w * 2}/${p.h * 2}`;
+      lbImg.alt = p.title;
+      lbCaption.textContent = `${p.title} · ${catNames[p.cat]}`;
+    }
+    function step(dir) {
+      const list = visibleIndexes();
+      const pos = list.indexOf(current);
+      showPhoto(list[(pos + dir + list.length) % list.length]);
+    }
+    grid.addEventListener('click', e => {
+      const item = e.target.closest('.gallery-item');
+      if (!item) return;
+      showPhoto(+item.dataset.index);
+      lb.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    });
+    function closeLb() { lb.classList.remove('open'); document.body.style.overflow = ''; }
+    document.getElementById('lbClose').onclick = closeLb;
+    document.getElementById('lbNext').onclick = () => step(1);
+    document.getElementById('lbPrev').onclick = () => step(-1);
+    lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+    document.addEventListener('keydown', e => {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLb();
+      if (e.key === 'ArrowLeft') step(1);   // RTL: left = next
+      if (e.key === 'ArrowRight') step(-1);
+    });
+
+    // ---------- Header on scroll ----------
+    const header = document.getElementById('header');
+    window.addEventListener('scroll', () => header.classList.toggle('scrolled', scrollY > 40));
+
+    // ---------- Mobile menu ----------
+    const navLinks = document.getElementById('navLinks');
+    document.getElementById('menuToggle').onclick = () => navLinks.classList.toggle('open');
+    navLinks.querySelectorAll('a').forEach(a => a.onclick = () => navLinks.classList.remove('open'));
+
+    // ---------- Testimonials slider ----------
+    const slides = document.querySelectorAll('.testimonial');
+    const dotsWrap = document.getElementById('dots');
+    let slide = 0;
+    slides.forEach((_, i) => {
+      const d = document.createElement('button');
+      d.className = 'dot' + (i === 0 ? ' active' : '');
+      d.setAttribute('aria-label', `המלצה ${i + 1}`);
+      d.onclick = () => goTo(i);
+      dotsWrap.appendChild(d);
+    });
+    function goTo(i) {
+      slides[slide].classList.remove('active');
+      dotsWrap.children[slide].classList.remove('active');
+      slide = i;
+      slides[slide].classList.add('active');
+      dotsWrap.children[slide].classList.add('active');
+    }
+    setInterval(() => goTo((slide + 1) % slides.length), 6000);
+
+    // ---------- Reveal on scroll ----------
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('visible'); io.unobserve(en.target); } });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    // ---------- Contact form (demo only) ----------
+    document.getElementById('contactForm').addEventListener('submit', e => {
+      e.preventDefault();
+      document.getElementById('formMsg').style.display = 'block';
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>
