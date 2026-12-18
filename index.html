@@ -237,6 +237,15 @@
     .frame .vf { position: absolute; inset: 0 14px; --l: 22px; color: var(--accent); opacity: 0; transform: scale(1.06); transition: opacity .3s, transform .45s var(--ease); pointer-events: none; }
     @media (hover: hover) and (pointer: fine) { .frame:hover .vf { opacity: 1; transform: none; } .frame:hover img { filter: saturate(1.1); } }
     .sheet-foot { display: flex; justify-content: space-between; align-items: center; padding-inline: var(--gutter); }
+    .sheet-nav { display: flex; align-items: center; gap: 12px; }
+    .sheet-nav .tiny { min-width: 84px; text-align: center; font-variant-numeric: tabular-nums; }
+    .scroll-cue { display: inline-flex; align-items: center; gap: 12px; padding: 10px 20px; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent-ink); font-size: 1rem; font-weight: 500; background: var(--accent); box-shadow: 0 10px 30px rgba(0,0,0,.35); transition: opacity .5s var(--ease), transform .5s var(--ease); }
+    .scroll-cue.gone { opacity: 0; transform: translateY(10px); pointer-events: none; }
+    .mouse { width: 18px; height: 28px; border: 1.5px solid currentColor; border-radius: 10px; position: relative; flex: none; }
+    .mouse::after { content: ''; position: absolute; left: 50%; top: 5px; width: 3px; height: 6px; margin-left: -1.5px; border-radius: 2px; background: currentColor; animation: wheel 1.6s var(--ease) infinite; }
+    @keyframes wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(9px); opacity: 0; } 100% { opacity: 0; } }
+    .film-wrap.peek { animation: peek 1.5s var(--ease) 2; }
+    @keyframes peek { 0%, 100% { transform: none; } 45% { transform: translateX(80px); } }
     .sheet-bar { flex: 1; max-width: 340px; height: 1px; background: var(--line-2); margin-inline: 18px; position: relative; }
     .sheet-bar i { position: absolute; inset: 0; background: var(--accent); transform-origin: right; transform: scaleX(0); }
 
@@ -475,6 +484,13 @@
       .lb-prev, .lb-next { top: auto; bottom: 64px; margin: 0; }
       .lb-prev { right: calc(50% + 8px); } .lb-next { left: calc(50% + 8px); }
       .footer-row { flex-direction: column; align-items: flex-start; }
+      .sheet-bar { display: none; }
+      .sheet-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .sheet-head h2 { font-size: 10.5vw; }
+      .frame img { height: clamp(190px, 34svh, 320px); }
+      .sheet-sticky { padding-top: clamp(76px, 10svh, 96px); }
+      .sheet-foot { gap: 12px; flex-wrap: wrap; }
+      .scroll-cue { font-size: .85rem; padding: 8px 14px; }
       .gallery { grid-auto-rows: 21vw; }
       .gallery .g-item, .gallery .g-item.solo { grid-column: span 3; grid-row: span 3; }
       .gallery .g-item.tall { grid-column: span 3; grid-row: span 5; }
@@ -491,6 +507,7 @@
       .sheet { height: auto; }
       .sheet-sticky { position: relative; height: auto; }
       .film-wrap { overflow-x: auto; }
+      .scroll-cue { display: none; }
     }
   </style>
 </head>
@@ -594,7 +611,11 @@
         <p>יום צילום מבפנים. גללו לאורך הסרט.</p>
       </div>
       <div class="film-wrap"><div class="film" id="film"></div></div>
-      <div class="sheet-foot"><span class="tiny" id="sheetNum">פריים 1</span><span class="sheet-bar"><i id="sheetBar"></i></span><span class="tiny">6 פריימים</span></div>
+      <div class="sheet-foot">
+        <div class="sheet-nav"><button class="ctrl" id="fPrev" aria-label="לפריים הקודם">→</button><span class="tiny" id="sheetNum" aria-live="polite">פריים 1 / 6</span><button class="ctrl" id="fNext" aria-label="לפריים הבא">←</button></div>
+        <span class="sheet-bar" aria-hidden="true"><i id="sheetBar"></i></span>
+        <div class="scroll-cue" id="scrollCue" aria-hidden="true"><span class="mouse"></span>גללו למטה, והסרט זז</div>
+      </div>
     </div>
   </section>
 
@@ -854,7 +875,18 @@
     const heroContent = $('#heroContent'), header = $('#header'), progress = $('#progress');
     const navLinks = $('#navLinks'), sheet = $('#sheet'), sheetBar = $('#sheetBar'), sheetNum = $('#sheetNum');
     const masks = $$('[data-mask]'), cuStage = $('#cuStage'), cuImg = $('#cuImg');
-    let lastY = scrollY, ticking = false;
+    let lastY = scrollY, ticking = false, peeked = false;
+    const scrollCue = $('#scrollCue'), filmWrap = $('.film-wrap');
+    function goFrame(d) {
+      const n = frames.length;
+      if (reduceMotion) { filmWrap.scrollBy({ left: -d * 420, behavior: 'smooth' }); return; }
+      const total = sheet.offsetHeight - innerHeight;
+      const cur = Math.round(Math.min(Math.max(-sheet.getBoundingClientRect().top / total, 0), 1) * (n - 1));
+      const next = Math.min(Math.max(cur + d, 0), n - 1);
+      scrollTo({ top: sheet.offsetTop + total * (next / (n - 1)) + 1, behavior: motionOff ? 'auto' : 'smooth' });
+    }
+    $('#fNext').onclick = () => goFrame(1); $('#fPrev').onclick = () => goFrame(-1);
+    sheet.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && !reduceMotion) { e.preventDefault(); scrollBy(0, -e.deltaX); } }, { passive: false });
 
     function frame() {
       const y = scrollY, vh = innerHeight;
@@ -884,7 +916,9 @@
         film.style.transform = `translate3d(${(sp * max).toFixed(1)}px, 0, 0)`;
       }
       sheetBar.style.transform = `scaleX(${sp})`;
-      sheetNum.textContent = 'פריים ' + Math.min(frames.length, 1 + Math.floor(sp * frames.length));
+      sheetNum.textContent = 'פריים ' + Math.min(frames.length, 1 + Math.round(sp * (frames.length - 1))) + ' / ' + frames.length;
+      scrollCue.classList.toggle('gone', sp > .04);
+      if (!peeked && !motionOff && sr.top <= 2 && sr.bottom > vh && sp < .02) { peeked = true; filmWrap.classList.add('peek'); filmWrap.addEventListener('animationend', () => filmWrap.classList.remove('peek'), { once: true }); }
       // scroll-word reveal
       const tr = scrub.getBoundingClientRect();
       const wp = Math.min(Math.max((vh * .85 - tr.top) / (tr.height + vh * .35), 0), 1);
