@@ -281,8 +281,10 @@
     .g-item img.loaded { opacity: 1; }
     .g-item .vf { position: absolute; inset: 26px; --l: 26px; --w: 2px; color: var(--text); opacity: 0; transform: scale(1.12); transition: opacity .3s, transform .5s var(--ease), inset .5s var(--ease); pointer-events: none; }
     .g-item .af { position: absolute; left: 50%; top: 50%; width: 38px; height: 30px; margin: -15px 0 0 -19px; --l: 7px; color: var(--accent); opacity: 0; transition: opacity .3s .1s; pointer-events: none; }
-    .g-cap { position: absolute; inset: auto 0 0 0; padding: 44px 22px 18px; background: linear-gradient(transparent, rgba(0,0,0,.75)); display: flex; justify-content: space-between; align-items: end; gap: 12px; opacity: 0; transform: translateY(10px); transition: .45s var(--ease); }
-    .g-cap h3 { font-size: 1.15rem; font-weight: 700; }
+    .g-cap { position: absolute; inset: auto 0 0 0; padding: 44px 22px 18px; background: linear-gradient(transparent, rgba(0,0,0,.75)); display: flex; justify-content: space-between; align-items: end; gap: 12px; transition: .45s var(--ease); }
+    .g-cap h3 { font-size: clamp(1.25rem, 1.9vw, 1.8rem); font-weight: 700; }
+    .g-count { color: var(--text); font-size: .9rem; white-space: nowrap; }
+    .g-hint { color: var(--muted); margin-top: 14px; }
     .g-cap .exif { color: var(--text-2); }
     @media (hover: hover) and (pointer: fine) {
       .g-item:hover img { transform: scale(1.05); }
@@ -292,6 +294,20 @@
       .gallery:hover .g-item:not(:hover) img { filter: brightness(.5) saturate(.6); }
     }
     .g-item:focus-visible .g-cap { opacity: 1; transform: none; }
+
+    /* ---------- Album ---------- */
+    .album { position: fixed; inset: 0; z-index: 890; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; opacity: 0; visibility: hidden; transform: translateY(24px); transition: opacity .4s var(--ease), transform .5s var(--ease), visibility .4s; }
+    .album.open { opacity: 1; visibility: visible; transform: none; }
+    .album-head { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: var(--sp-2); padding: 20px var(--gutter); background: var(--bg); border-bottom: 1px solid var(--line); }
+    .album-head h2 { font-size: clamp(1.7rem, 4.4vw, 3.8rem); font-weight: 900; }
+    .album-head p { color: var(--muted); font-size: .95rem; margin-top: 6px; }
+    .album-close { flex: none; background: transparent; }
+    .album-grid { --rh: clamp(200px, 25vw, 380px); display: flex; flex-wrap: wrap; gap: 14px; padding: var(--sp-2) var(--gutter); }
+    .album-grid::after { content: ''; flex: 10 0 0; }
+    .a-item { position: relative; display: block; overflow: hidden; padding: 0; border: 0; border-radius: var(--r-img); background: var(--card); cursor: pointer; flex: var(--r) 1 calc(var(--r) * var(--rh)); max-width: calc(var(--r) * var(--rh) * 1.7); aspect-ratio: var(--r); }
+    .a-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1.2s var(--ease); }
+    .album-foot { display: flex; justify-content: center; padding: var(--sp-2) var(--gutter) var(--sp-3); }
+    @media (hover: hover) and (pointer: fine) { .a-item:hover img { transform: scale(1.04); } }
 
     /* ---------- Lightbox ---------- */
     .lightbox { position: fixed; inset: 0; z-index: 1100; background: rgba(8,8,7,.97); display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity .45s var(--ease), visibility .45s; }
@@ -499,8 +515,12 @@
       .gallery .g-item.solo { grid-row: span 3; }
       .gallery .g-item.big, .gallery .g-item.l7, .gallery .g-item.w9, .gallery .g-item.mfull { grid-column: span 6; grid-row: span 3; }
       .gallery.filtered .g-item { grid-column: span 3; grid-row: span 4; }
-      .gallery.filtered .g-item.first { grid-column: span 6; }
-      .gallery.filtered .g-item.half { grid-column: span 3; }
+      .gallery.filtered .g-item.first, .gallery.filtered .g-item.half { grid-column: span 3; }
+      .gallery.filtered .g-item.odd { grid-column: span 6; }
+      .g-cap { padding: 40px 14px 12px; flex-direction: column; align-items: flex-start; gap: 0; }
+      .g-cap h3 { font-size: 1.1rem; }
+      .album-grid { --rh: 150px; gap: 8px; }
+      .album-head { padding-block: 14px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
@@ -624,13 +644,14 @@
   <!-- Gallery -->
   <section id="gallery" class="gallery-sec wrap">
     <div class="g-head">
-      <div><div class="sec-label reveal"><span class="sec-num vf">03</span><span class="tiny">פורטפוליו</span></div><h2 class="reveal" style="--d:.05s">עבודות נבחרות</h2></div>
+      <div><div class="sec-label reveal"><span class="sec-num vf">03</span><span class="tiny">פורטפוליו</span></div><h2 class="reveal" style="--d:.05s">עבודות נבחרות</h2><p class="g-hint reveal" style="--d:.1s">כל תמונה כאן היא אלבום. לוחצים ונכנסים.</p></div>
       <div class="filters reveal" id="filters">
         <span class="filter-pill" id="filterPill" aria-hidden="true"></span>
         <button class="filter-btn active" data-filter="all" aria-pressed="true">הכל</button>
         <button class="filter-btn" data-filter="nature" aria-pressed="false">טבע ונוף</button>
         <button class="filter-btn" data-filter="portrait" aria-pressed="false">פורטרטים</button>
         <button class="filter-btn" data-filter="family" aria-pressed="false">ילדים ומשפחה</button>
+        <button class="filter-btn" data-filter="event" aria-pressed="false">רגעים ואירועים</button>
       </div>
     </div>
     <div class="gallery" id="gallery-grid"></div>
@@ -774,12 +795,21 @@
     </div>
   </footer>
 
+  <div class="album" id="album" role="dialog" aria-modal="true" aria-labelledby="albumTitle">
+    <div class="album-head">
+      <div><h2 id="albumTitle" tabindex="-1"></h2><p id="albumCount"></p></div>
+      <button class="btn btn-line album-close" id="albumClose">חזרה לאלבומים</button>
+    </div>
+    <div class="album-grid" id="albumGrid"></div>
+    <div class="album-foot"><a class="btn btn-primary" id="albumNext" href="#"></a></div>
+  </div>
+
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="צפייה בתמונה">
     <button class="lb-btn lb-close" id="lbClose" aria-label="סגירה">✕</button>
     <button class="lb-btn lb-prev" id="lbPrev" aria-label="הקודמת">→</button>
     <div class="lb-stage vf"><img id="lbImg" src="" alt=""></div>
     <button class="lb-btn lb-next" id="lbNext" aria-label="הבאה">←</button>
-    <div class="lb-meta"><b id="lbTitle"></b><span class="exif" id="lbExif"></span><span class="lb-count" id="lbCount"></span></div>
+    <div class="lb-meta"><b id="lbTitle"></b><span class="exif" id="lbExif"></span><span class="lb-count" id="lbCount" dir="ltr"></span></div>
   </div>
 
   <script>
@@ -789,34 +819,32 @@
     const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 
     /* ---------- Data (exposure values read from the original files) ---------- */
-    const photos = [
-      {f:'portrait-17',c:'portrait',t:'ידיים לשמיים',x:'f/1.8 · 1/250 · ISO 400',s:'tall'},
-      {f:'family-22',c:'family',t:'שחייה ראשונה',x:'f/2.2 · 1/320 · ISO 400',s:'big'},
-      {f:'family-19',c:'family',t:'דובי ורוד',x:'f/1.8 · 1/160 · ISO 400',s:'tall'},
-      {f:'family-16',c:'family',t:'תפוז ראשון',x:'f/1.8 · 1/250 · ISO 100',s:''},
-      {f:'nature-07',c:'nature',t:'אגם מונפורט',x:'f/3.5 · 1/500 · ISO 100',s:''},
-      {f:'portrait-13',c:'portrait',t:'צחוק',x:'f/1.8 · 1/80 · ISO 320',s:'mfull'},
-      {f:'family-27',c:'family',t:'על הכתפיים של אבא',x:'f/8 · 1/250 · ISO 100',s:'tall'},
-      {f:'family-28',c:'family',t:'בוקר במיטה',x:'f/2.8 · 1/250 · ISO 320',s:'big'},
-      {f:'family-29',c:'family',t:'עובדים ביחד',x:'f/2.8 · 1/250 · ISO 320',s:'tall'},
-      {f:'family-24',c:'family',t:'לעוף בשקיעה',x:'f/1.8 · 1/250 · ISO 400',s:'big'},
-      {f:'nature-04',c:'nature',t:'ים המלח בשקיעה',x:'f/7.1 · 1/250 · ISO 640',s:'tall'},
-      {f:'nature-06',c:'nature',t:'גבים במדבר',x:'f/2.8 · 1/320 · ISO 100',s:'tall'},
-      {f:'family-30',c:'family',t:'הכי גבוה בחוף',x:'f/8 · 1/250 · ISO 100',s:'l5 mfull'},
-      {f:'family-31',c:'family',t:'משחק של בוקר',x:'f/2.8 · 1/250 · ISO 320',s:'l7'},
-      {f:'portrait-15',c:'portrait',t:'רקפת',x:'f/1.8 · 1/250 · ISO 100',s:'l7'},
-      {f:'family-15',c:'family',t:'מטריה כתומה',x:'f/1.8 · 1/250 · ISO 100',s:'l5'},
-      {f:'nature-03',c:'nature',t:'מפל ביער',x:'f/2.8 · 1/500 · ISO 250',s:'tall solo'},
-      {f:'family-18',c:'family',t:'יד ביד',x:'f/1.8 · 1/200 · ISO 200',s:'w9'},
-      {f:'portrait-14',c:'portrait',t:'נערה במדבר',x:'f/2.8 · 1/320 · ISO 100',s:'l5h'},
-      {f:'portrait-16',c:'portrait',t:'מבט לצד',x:'f/2.2 · 1/125 · ISO 100',s:'l4h'},
+    /* each photo: [file, width/height, exposure] */
+    const albums = [
+      {"k":"proposal","c":"event","t":"הצעת נישואין","cover":"yael-008","s":"tall","p":[["yael-012",1.5,"f/2.2 · 1/400 · ISO 100"],["yael-010",1.5,"f/2.2 · 1/400 · ISO 100"],["yael-008",0.667,"f/3.2 · 1/400 · ISO 100"],["yael-020",0.667,"f/3.5 · 1/320 · ISO 100"],["yael-023",0.667,"f/3.5 · 1/320 · ISO 100"],["yael-027",0.666,"f/2.2 · 1/160 · ISO 100"],["yael-029",0.667,"f/2.2 · 1/160 · ISO 100"],["yael-031",1.5,"f/2.2 · 1/160 · ISO 100"],["yael-032",0.667,"f/3.2 · 1/200 · ISO 100"],["yael-035",0.667,"f/3.5 · 1/250 · ISO 100"],["yael-041",0.667,"f/3.5 · 1/250 · ISO 100"],["yael-045",0.666,"f/3.5 · 1/250 · ISO 200"],["yael-050",1.5,"f/3.5 · 1/250 · ISO 500"],["yael-064",1.5,"f/3.5 · 1/250 · ISO 500"],["yael-071",0.667,"f/4.5 · 1/250 · ISO 1000"],["yael-074",0.667,"f/4.5 · 1/250 · ISO 1000"],["yael-083",1.5,"f/2.2 · 1/250 · ISO 1000"],["yael-099",1.5,"f/1.8 · 1/250 · ISO 320"],["yael-101",0.667,"f/1.8 · 1/250 · ISO 320"],["yael-109",1.5,"f/3.5 · 1/250 · ISO 100"],["yael-125",1.5,"f/1.8 · 1/250 · ISO 320"],["yael-130",0.667,"f/1.8 · 1/250 · ISO 1250"],["yael-140",1.5,"f/1.8 · 1/250 · ISO 2500"],["yael-141",0.667,"f/1.8 · 1/250 · ISO 2500"]]},
+      {"k":"autumn","c":"family","t":"סתיו כתום","cover":"rinaS-056","s":"big","p":[["rinaS-056",1.5,"f/2 · 1/200 · ISO 200"],["rinaS-005",1.5,"f/1.8 · 1/250 · ISO 100"],["rinaS-010",1.5,"f/1.8 · 1/250 · ISO 100"],["rinaS-016",1.5,"f/1.8 · 1/250 · ISO 100"],["rinaS-026",1.5,"f/1.8 · 1/400 · ISO 100"],["rinaS-028",1.5,"f/1.8 · 1/250 · ISO 100"],["rinaS-032",1.5,"f/1.8 · 1/250 · ISO 100"],["rinaS-037",0.667,"f/1.8 · 1/250 · ISO 100"],["rinaS-040",1.5,"f/1.8 · 1/200 · ISO 200"],["rinaS-043",1.5,"f/1.8 · 1/200 · ISO 200"],["rinaS-046",1.5,"f/1.8 · 1/200 · ISO 200"],["rinaS-051",1.5,"f/2 · 1/200 · ISO 200"],["rinaS-058",1.5,"f/2 · 1/200 · ISO 200"],["rinaS-060",1.5,"f/2 · 1/200 · ISO 200"],["rinaS-062",0.667,"f/2 · 1/200 · ISO 200"],["rinaS-063",0.667,"f/2 · 1/200 · ISO 200"],["rinaS-066",1.5,"f/1.8 · 1/320 · ISO 640"],["rinaS-067",1.5,"f/1.8 · 1/320 · ISO 640"],["rinaS-023",0.667,"f/1.8 · 1/400 · ISO 100"],["rinaS-038",1.5,"f/1.8 · 1/250 · ISO 100"]]},
+      {"k":"sunset","c":"portrait","t":"ילדים במדבר","cover":"desert-076","s":"tall","p":[["desert-076",0.667,"f/1.8 · 1/250 · ISO 400"],["desert-004",1.5,"f/1.8 · 1/1250 · ISO 100"],["desert-005",1.5,"f/3.5 · 1/1250 · ISO 100"],["desert-016",1.5,"f/3.5 · 1/400 · ISO 100"],["desert-017",0.667,"f/3.5 · 1/400 · ISO 100"],["desert-059",1.5,"f/2.8 · 1/320 · ISO 100"],["desert-061",0.667,"f/2.8 · 1/320 · ISO 100"],["desert-063",1.5,"f/2.8 · 1/320 · ISO 100"],["desert-072",0.667,"f/1.8 · 1/250 · ISO 400"],["desert-074",1.5,"f/1.8 · 1/250 · ISO 400"],["desert-077",1.5,"f/1.8 · 1/250 · ISO 400"],["desert-079",1.5,"f/1.8 · 1/250 · ISO 400"],["desert-080",1.5,"f/1.8 · 1/250 · ISO 400"],["desert-082",1.5,"f/2.8 · 1/80 · ISO 100"]]},
+      {"k":"family","c":"family","t":"משפחה גדולה","cover":"desert-139","s":"","p":[["desert-139",1.5,"f/1.8 · 1/160 · ISO 100"],["desert-110",1.5,"f/2.8 · 1/320 · ISO 100"],["desert-111",1.5,"f/2.8 · 1/320 · ISO 100"],["desert-112",1.5,"f/2.8 · 1/320 · ISO 100"],["desert-144",1.5,"f/2.2 · 1/125 · ISO 100"],["desert-147",0.667,"f/2.2 · 1/125 · ISO 100"],["desert-151",1.5,"f/2.2 · 1/125 · ISO 100"],["desert-161",1.5,"f/2.5 · 1/125 · ISO 200"],["desert-166",1.5,"f/2.5 · 1/125 · ISO 200"],["desert-172",1.5,"f/2.5 · 1/125 · ISO 200"],["desert-174",1.5,"f/2.5 · 1/125 · ISO 200"],["desert-128",1.5,"f/2.8 · 1/250 · ISO 100"],["desert-132",1.5,"f/2.8 · 1/400 · ISO 100"],["desert-127",1.5,"f/2.8 · 1/250 · ISO 100"],["desert-123",1.5,"f/2.8 · 1/640 · ISO 100"],["desert-126",1.5,"f/2.8 · 1/250 · ISO 100"],["desert-103",1.5,"f/1.8 · 1/1000 · ISO 100"]]},
+      {"k":"batmitzva","c":"portrait","t":"בת מצווה","cover":"ayelet-006","s":"","p":[["ayelet-006",1.5,"f/3.5 · 1/320 · ISO 100"],["ayelet-002",1.5,"f/3.2 · 1/400 · ISO 100"],["ayelet-003",1.5,"f/4.5 · 1/500 · ISO 100"],["ayelet-004",1.5,"f/2.5 · 1/320 · ISO 100"],["ayelet-007",1.5,"f/4 · 1/400 · ISO 100"],["ayelet-010",1.5,"f/3.2 · 1/250 · ISO 100"],["ayelet-011",1.5,"f/3.2 · 1/250 · ISO 100"],["ayelet-013",1.5,"f/5 · 1/400 · ISO 100"],["ayelet-014",1.5,"f/5 · 1/400 · ISO 100"],["ayelet-016",1.5,"f/5 · 1/400 · ISO 100"],["ayelet-018",1.5,"f/1.8 · 1/200 · ISO 100"]]},
+      {"k":"deadsea","c":"nature","t":"ים המלח","cover":"deadsea-037","s":"mfull","p":[["deadsea-037",1.5,"f/7.1 · 1/250 · ISO 640"],["deadsea-002",1.5,"f/3.5 · 1/250 · ISO 100"],["deadsea-003",1.5,"f/3.5 · 1/250 · ISO 100"],["deadsea-016",1.5,"f/5 · 1/250 · ISO 100"],["deadsea-018",1.5,"f/5 · 1/250 · ISO 100"],["deadsea-021",1.5,"f/5 · 1/250 · ISO 100"],["deadsea-023",1.5,"f/5 · 1/250 · ISO 100"],["deadsea-026",1.5,"f/6.3 · 1/250 · ISO 100"],["deadsea-027",0.667,"f/5.6 · 1/250 · ISO 100"],["deadsea-031",1.5,"f/5.6 · 1/250 · ISO 100"],["deadsea-036",1.5,"f/4.5 · 1/250 · ISO 640"],["deadsea-039",1.5,"f/7.1 · 1/250 · ISO 640"],["deadsea-043",1.5,"f/5.6 · 1/250 · ISO 1600"],["deadsea-044",1.5,"f/4 · 1/250 · ISO 1600"],["deadsea-048",0.667,"f/4 · 1/250 · ISO 1600"]]},
+      {"k":"daddy","c":"family","t":"אבא ואני","cover":"y15-038","s":"big","p":[["y15-038",1.5,"f/8 · 1/250 · ISO 100"],["y15-001",1.5,"f/2.8 · 1/250 · ISO 320"],["y15-002",1.5,"f/2.8 · 1/250 · ISO 320"],["y15-003",0.667,"f/2.8 · 1/250 · ISO 320"],["y15-005",1.5,"f/2.8 · 1/250 · ISO 320"],["y15-007",0.667,"f/2.8 · 1/250 · ISO 320"],["y15-008",1.5,"f/2.8 · 1/250 · ISO 320"],["y15-028",0.667,"f/2.8 · 1/250 · ISO 320"],["y15-029",1.5,"f/2.8 · 1/250 · ISO 320"],["y15-031",1.5,"f/2.8 · 1/250 · ISO 320"],["y15-032",1.5,"f/2.8 · 1/250 · ISO 320"],["y15-033",1.5,"f/6.3 · 1/320 · ISO 100"],["y15-034",0.666,"f/8 · 1/250 · ISO 100"],["y15-036",0.667,"f/8 · 1/250 · ISO 100"],["y15-037",0.667,"f/8 · 1/250 · ISO 100"],["y15-039",0.667,"f/8 · 1/400 · ISO 100"],["y15-040",1.5,"f/7.1 · 1/640 · ISO 100"],["y15-041",1.5,"f/7.1 · 1/640 · ISO 100"]]},
+      {"k":"costumes","c":"portrait","t":"יום של תחפושות","cover":"desert-186","s":"tall","p":[["desert-186",0.667,"f/1.8 · 1/80 · ISO 320"],["desert-180",1.5,"f/1.8 · 1/80 · ISO 200"],["desert-181",1.5,"f/1.8 · 1/80 · ISO 200"],["desert-184",1.5,"f/1.8 · 1/250 · ISO 400"],["desert-183",1.5,"f/1.8 · 1/250 · ISO 400"],["desert-190",1.5,"f/1.8 · 1/80 · ISO 320"],["desert-192",1.5,"f/1.8 · 1/80 · ISO 320"],["desert-193",1.5,"f/1.8 · 1/80 · ISO 320"],["desert-195",1.5,"f/1.8 · 1/80 · ISO 320"],["desert-203",1.5,"f/2.8 · 1/80 · ISO 1000"],["desert-177",0.667,"f/1.8 · 1/100 · ISO 640"]]},
+      {"k":"baby","c":"family","t":"ארבעה חודשים","cover":"baby4-043","s":"tall","p":[["baby4-043",0.667,"f/3.5 · 1/200 · ISO 400"],["baby4-005",1.5,"f/1.8 · 1/160 · ISO 400"],["baby4-009",1.5,"f/1.8 · 1/160 · ISO 400"],["baby4-013",1.5,"f/1.8 · 1/160 · ISO 400"],["baby4-018",1.5,"f/1.8 · 1/160 · ISO 400"],["baby4-023",1.5,"f/1.8 · 1/160 · ISO 400"],["baby4-031",1.5,"f/2 · 1/160 · ISO 400"],["baby4-034",1.5,"f/2 · 1/160 · ISO 400"],["baby4-041",1.5,"f/3.5 · 1/200 · ISO 400"],["baby4-046",1.5,"f/3.5 · 1/200 · ISO 400"],["baby4-057",1.5,"f/3.5 · 1/200 · ISO 400"],["baby4-059",1.5,"f/3.5 · 1/200 · ISO 400"],["baby4-077",1.5,"f/1.8 · 1/250 · ISO 800"],["baby4-078",1.5,"f/1.8 · 1/250 · ISO 800"],["baby4-062",1.5,"f/3.5 · 1/200 · ISO 400"]]},
+      {"k":"desert","c":"nature","t":"מדבר","cover":"desert-208","s":"l7","p":[["desert-208",1.5,"f/7.1 · 1/800 · ISO 100"],["desert-001",0.667,"f/6.3 · 1/800 · ISO 100"],["desert-013",1.5,"f/5 · 1/500 · ISO 100"],["desert-015",0.667,"f/3.5 · 1/400 · ISO 100"],["desert-041",1.5,"f/2.8 · 1/320 · ISO 100"],["desert-042",0.667,"f/2.8 · 1/320 · ISO 100"],["desert-044",1.5,"f/2.8 · 1/250 · ISO 100"],["desert-051",1.5,"f/2.8 · 1/320 · ISO 100"],["desert-089",1.5,"f/5 · 1/400 · ISO 100"],["desert-090",0.667,"f/5 · 1/400 · ISO 100"],["desert-244",1.5,"f/4 · 1/200 · ISO 100"],["desert-246",1.5,"f/2.8 · 1/250 · ISO 100"]]},
+      {"k":"one","c":"family","t":"יום הולדת ראשון","cover":"year1-034","s":"l5 mfull","p":[["year1-034",1.5,"f/2 · 1/320 · ISO 4000"],["year1-000",1.5,"f/2 · 1/320 · ISO 4000"],["year1-002",0.667,"f/2 · 1/320 · ISO 4000"],["year1-007",1.5,"f/2 · 1/320 · ISO 4000"],["year1-011",1.5,"f/2 · 1/320 · ISO 4000"],["year1-012",1.5,"f/2 · 1/320 · ISO 4000"],["year1-013",1.5,"f/2 · 1/320 · ISO 4000"],["year1-015",1.5,"f/2 · 1/320 · ISO 4000"],["year1-020",1.5,"f/2 · 1/320 · ISO 4000"],["year1-024",1.5,"f/2 · 1/320 · ISO 4000"],["year1-028",1.5,"f/2 · 1/320 · ISO 4000"],["year1-031",1.5,"f/2 · 1/320 · ISO 4000"],["year1-036",1.5,"f/2 · 1/320 · ISO 4000"],["year1-041",1.5,"f/2 · 1/320 · ISO 4000"]]},
+      {"k":"lake","c":"family","t":"ליד האגם","cover":"hanuka-028","s":"","p":[["hanuka-028",1.5,"f/2.8 · 1/500 · ISO 250"],["hanuka-001",1.5,"f/4.5 · 1/250 · ISO 100"],["hanuka-011",1.5,"f/4 · 1/250 · ISO 100"],["hanuka-012",1.5,"f/4.5 · 1/250 · ISO 100"],["hanuka-023",1.5,"f/5 · 1/400 · ISO 100"],["hanuka-024",1.5,"f/5 · 1/320 · ISO 100"],["hanuka-025",1.5,"f/3.5 · 1/200 · ISO 100"],["hanuka-026",1.5,"f/3.5 · 1/200 · ISO 100"],["monfort-021",1.5,"f/4.5 · 1/250 · ISO 100"],["monfort-000",0.667,"f/6.3 · 1/640 · ISO 640"],["monfort-005",1.5,"f/3.2 · 1/400 · ISO 400"],["monfort-008",1.5,"f/2.2 · 1/400 · ISO 400"],["monfort-013",1.5,"f/3.5 · 1/500 · ISO 100"],["monfort-016",1.5,"f/3.5 · 1/500 · ISO 100"],["monfort-026",1.5,"f/2.2 · 1/320 · ISO 100"],["monfort-027",1.5,"f/2.2 · 1/320 · ISO 100"]]},
+      {"k":"event","c":"event","t":"ערב חנוכה","cover":"brand-025","s":"","p":[["brand-025",1.5,"f/2.8 · 1/200 · ISO 2000"],["brand-000",0.667,"f/2.8 · 1/200 · ISO 1250"],["brand-001",1.5,"f/2.8 · 1/200 · ISO 1250"],["brand-005",1.5,"f/1.8 · 1/200 · ISO 800"],["brand-007",0.667,"f/1.8 · 1/200 · ISO 800"],["brand-011",1.5,"f/1.8 · 1/200 · ISO 800"],["brand-018",1.5,"f/2.8 · 1/200 · ISO 2000"],["brand-022",0.667,"f/2.8 · 1/200 · ISO 2000"],["brand-028",1.5,"f/2.8 · 1/200 · ISO 1250"],["brand-034",1.5,"f/2.8 · 1/200 · ISO 3200"],["brand-042",1.5,"f/2.2 · 1/200 · ISO 2500"]]},
+      {"k":"pool","c":"family","t":"שחייה ראשונה","cover":"horon-010","s":"mfull","p":[["horon-010",1.5,"f/2.2 · 1/320 · ISO 400"],["horon-001",1.5,"f/2.2 · 1/320 · ISO 400"],["horon-003",1.5,"f/2.2 · 1/320 · ISO 400"],["horon-009",1.5,"f/2.2 · 1/320 · ISO 400"],["horon-013",1.5,"f/2.2 · 1/320 · ISO 400"],["horon-022",1.5,"f/2.2 · 1/320 · ISO 400"]]},
+      {"k":"candles","c":"event","t":"אש ונרות","cover":"desert-088","s":"l5 mfull","p":[["desert-088",1.5,"f/1.8 · 1/200 · ISO 2000"],["desert-084",1.5,"f/1.8 · 1/200 · ISO 640"],["desert-086",0.667,"f/1.8 · 1/200 · ISO 2000"],["desert-087",1.5,"f/1.8 · 1/200 · ISO 2000"],["desert-069",1.5,"f/1.8 · 1/250 · ISO 400"],["desert-070",1.5,"f/1.8 · 1/250 · ISO 400"],["desert-066",1.5,"f/3.2 · 1/250 · ISO 320"],["desert-096",1.5,"f/4 · 1/400 · ISO 100"]]},
+      {"k":"north","c":"nature","t":"מים בצפון","cover":"north-025","s":"l7","p":[["north-025",1.5,"f/5.6 · 1/80 · ISO 100"],["north-001",0.667,"f/6.3 · 1/500 · ISO 100"],["north-007",0.667,"f/5.6 · 1/400 · ISO 100"],["north-009",1.5,"f/8 · 1/800 · ISO 100"],["north-019",1.5,"f/6.3 · 1/50 · ISO 100"],["north-020",0.667,"f/7.1 · 1/40 · ISO 100"],["north-023",1.5,"f/5.6 · 1/500 · ISO 160"],["north-027",1.5,"f/4.5 · 1/4000 · ISO 2000"],["north-030",0.667,"f/6.3 · 1/640 · ISO 1250"]]}
     ];
+    const albumSrc = (a, f, sm) => `images/albums/${a.k}/${f}${sm ? '-sm' : ''}.webp`;
     const frames = [
       {f:'nature-02',x:'f/6.3 · 1/50',n:'14A'},{f:'nature-08',x:'f/5 · 1/400',n:'15A'},
       {f:'family-25',x:'f/1.8 · 1/200',n:'16A'},{f:'family-20',x:'f/2 · 1/160',n:'17A'},
       {f:'family-21',x:'f/3.5 · 1/200',n:'18A'},{f:'nature-05',x:'f/5.6 · 1/250',n:'19A'},
     ];
-    const catNames = { nature: 'טבע ונוף', portrait: 'פורטרטים', family: 'ילדים ומשפחה' };
+    const catNames = { nature: 'טבע ונוף', portrait: 'פורטרטים', family: 'ילדים ומשפחה', event: 'רגעים ואירועים' };
 
     /* ---------- Loader: autofocus, f-stop counter, shutter ---------- */
     const loader = $('#loader'), ldF = $('#ldF'), heroImg = $('.hero-bg img');
@@ -844,14 +872,14 @@
 
     /* ---------- Build gallery ---------- */
     const grid = $('#gallery-grid');
-    grid.innerHTML = photos.map((p, i) => `
-      <a class="g-item ${p.s}" href="images/${p.f}.jpg" data-cat="${p.c}" data-index="${i}" aria-label="${p.t}, ${catNames[p.c]}">
-        <img loading="lazy" decoding="async" src="images/${p.f}-sm.jpg" srcset="images/${p.f}-sm.jpg 800w, images/${p.f}.jpg 1600w" sizes="(max-width: 760px) 100vw, 50vw" alt="${p.t}">
+    grid.innerHTML = albums.map((a, i) => `
+      <a class="g-item ${a.s}" href="#album-${a.k}" data-cat="${a.c}" data-index="${i}" aria-label="פתיחת האלבום ${a.t}, ${a.p.length} תמונות">
+        <img loading="lazy" decoding="async" src="${albumSrc(a, a.cover, true)}" srcset="${albumSrc(a, a.cover, true)} 800w, ${albumSrc(a, a.cover)} 1600w" sizes="(max-width: 760px) 100vw, 50vw" alt="">
         <span class="vf"></span><span class="af vf"></span>
-        <div class="g-cap"><h3>${p.t}</h3><span class="exif">${p.x}</span></div>
+        <div class="g-cap"><h3>${a.t}</h3><span class="g-count">${a.p.length} תמונות</span></div>
       </a>`).join('');
     grid.querySelectorAll('img').forEach(img => img.complete ? img.classList.add('loaded') : img.addEventListener('load', () => img.classList.add('loaded'), { once: true }));
-    $$('.filter-btn').forEach(b => { const f = b.dataset.filter; b.insertAdjacentHTML('beforeend', `<sup>${f === 'all' ? photos.length : photos.filter(p => p.c === f).length}</sup>`); });
+    $$('.filter-btn').forEach(b => { const f = b.dataset.filter; b.insertAdjacentHTML('beforeend', `<sup>${f === 'all' ? albums.length : albums.filter(a => a.c === f).length}</sup>`); });
 
     /* ---------- Build film strip ---------- */
     const film = $('#film');
@@ -1003,9 +1031,9 @@
       setTimeout(() => {
         let n = 0;
         grid.classList.toggle('filtered', f !== 'all');
-        items.forEach(it => it.classList.remove('first', 'half'));
+        items.forEach(it => it.classList.remove('first', 'half', 'odd'));
         const shown = items.filter(it => f === 'all' || it.dataset.cat === f);
-        if (f !== 'all') { if (shown.length % 3 === 2) shown[0].classList.add('first'); else if (shown.length % 3 === 1) shown.slice(0, 2).forEach(it => it.classList.add('half')); }
+        if (f !== 'all') { if (shown.length % 3 === 2) shown[0].classList.add('first'); else if (shown.length % 3 === 1) shown.slice(0, 4).forEach(it => it.classList.add('half')); if (shown.length % 2) shown[0].classList.add('odd'); }
         items.forEach(it => {
           const show = f === 'all' || it.dataset.cat === f;
           it.classList.toggle('hidden', !show);
@@ -1016,21 +1044,46 @@
 
     /* ---------- Lightbox ---------- */
     const lb = $('#lightbox'), lbImg = $('#lbImg');
-    let cur = 0, lastFocus = null;
-    const visible = () => $$('.g-item:not(.hidden)').map(el => +el.dataset.index);
+    let cur = 0, lastFocus = null, album = null, albumFocus = null;
+    const albumEl = $('#album'), albumGrid = $('#albumGrid'), behind = ['header', 'main', 'footer'].map($);
     function show(i, anim = true) {
-      cur = i; const p = photos[i], list = visible();
-      const apply = () => { lbImg.src = `images/${p.f}.jpg`; lbImg.alt = p.t; $('#lbTitle').textContent = p.t; $('#lbExif').textContent = p.x; $('#lbCount').textContent = `${list.indexOf(i) + 1} / ${list.length}`; lbImg.onload = () => lbImg.classList.remove('swap'); if (lbImg.complete) lbImg.classList.remove('swap'); };
+      cur = i; const [f, , x] = album.p[i], n = album.p.length;
+      const apply = () => { lbImg.onload = () => lbImg.classList.remove('swap'); lbImg.src = albumSrc(album, f); lbImg.alt = `${album.t}, תמונה ${i + 1}`; $('#lbTitle').textContent = album.t; $('#lbExif').textContent = x; $('#lbCount').textContent = `${i + 1} / ${n}`; if (lbImg.complete) lbImg.classList.remove('swap'); };
       if (anim) { lbImg.classList.add('swap'); setTimeout(apply, 200); } else apply();
-      [1, -1].forEach(d => { const n = list[(list.indexOf(i) + d + list.length) % list.length]; new Image().src = `images/${photos[n].f}.jpg`; });
+      [1, -1].forEach(d => { new Image().src = albumSrc(album, album.p[(i + d + n) % n][0]); });
     }
-    const step = d => { const l = visible(); show(l[(l.indexOf(cur) + d + l.length) % l.length]); };
-    function openLb(i) { lastFocus = document.activeElement; lbImg.classList.add('swap'); show(i, false); lb.classList.add('open'); document.body.style.overflow = 'hidden'; $('#lbClose').focus(); }
-    function closeLb() { lb.classList.remove('open'); document.body.style.overflow = ''; lastFocus && lastFocus.focus(); }
-    grid.addEventListener('click', e => { const it = e.target.closest('.g-item'); if (!it) return; e.preventDefault(); openLb(+it.dataset.index); });
+    const step = d => show((cur + d + album.p.length) % album.p.length);
+    function openLb(i) { lastFocus = document.activeElement; lbImg.classList.add('swap'); show(i, false); lb.classList.add('open'); albumEl.inert = true; $('#lbClose').focus(); }
+    function closeLb() { lb.classList.remove('open'); albumEl.inert = false; lastFocus && lastFocus.focus(); }
+
+    /* ---------- Albums: the address (#album-x) decides what is open, so Back works ---------- */
+    function syncAlbum() {
+      const a = albums.find(a => '#album-' + a.k === location.hash);
+      if (lb.classList.contains('open')) closeLb();
+      if (!a) {
+        if (!album) return;
+        albumEl.classList.remove('open'); behind.forEach(e => e.inert = false); document.body.style.overflow = ''; album = null;
+        if (albumFocus) albumFocus.focus({ preventScroll: true }); return;
+      }
+      album = a;
+      const next = albums[(albums.indexOf(a) + 1) % albums.length];
+      albumFocus = grid.querySelector(`[href="#album-${a.k}"]`);
+      $('#albumTitle').textContent = a.t; $('#albumCount').textContent = `${a.p.length} תמונות`;
+      albumGrid.innerHTML = a.p.map(([f, r], i) => `<button class="a-item" style="--r:${r}" data-i="${i}" aria-label="הגדלת תמונה ${i + 1} מתוך ${a.p.length}"><img loading="${i < 6 ? 'eager' : 'lazy'}" decoding="async" src="${albumSrc(a, f, true)}" alt=""></button>`).join('');
+      $('#albumNext').textContent = `לאלבום הבא: ${next.t}`; $('#albumNext').href = '#album-' + next.k;
+      albumEl.scrollTop = 0; albumEl.classList.add('open'); behind.forEach(e => e.inert = true); document.body.style.overflow = 'hidden';
+      $('#albumTitle').focus({ preventScroll: true });
+    }
+    function closeAlbum() { history.replaceState(null, '', location.pathname + location.search); syncAlbum(); }
+    addEventListener('hashchange', syncAlbum); addEventListener('popstate', syncAlbum);
+    $('#albumClose').onclick = closeAlbum;
+    $('#albumNext').onclick = e => { e.preventDefault(); history.replaceState(null, '', e.currentTarget.getAttribute('href')); syncAlbum(); };
+    albumGrid.addEventListener('click', e => { const it = e.target.closest('.a-item'); if (it) openLb(+it.dataset.i); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && album && !lb.classList.contains('open')) closeAlbum(); });
+    syncAlbum();
     $('#lbClose').onclick = closeLb; $('#lbNext').onclick = () => step(1); $('#lbPrev').onclick = () => step(-1);
     lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
-    document.addEventListener('keydown', e => { if (!lb.classList.contains('open')) return; if (e.key === 'Escape') closeLb(); if (e.key === 'ArrowLeft') step(1); if (e.key === 'ArrowRight') step(-1);
+    document.addEventListener('keydown', e => { if (!lb.classList.contains('open')) return; if (e.key === 'Escape') { e.preventDefault(); closeLb(); } if (e.key === 'ArrowLeft') step(1); if (e.key === 'ArrowRight') step(-1);
       if (e.key === 'Tab') { const f = [...lb.querySelectorAll('button')]; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } } });
     let tx = null;
     lb.addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
@@ -1043,7 +1096,7 @@
       document.addEventListener('mouseleave', () => c.style.opacity = 0);
       (function loop() { cx += (tx2 - cx) * .2; cy += (ty2 - cy) * .2; c.style.transform = `translate3d(${cx}px, ${cy}px, 0)`; requestAnimationFrame(loop); })();
       document.addEventListener('mouseover', e => {
-        const g = e.target.closest('.g-item, .frame'), fld = e.target.closest('input, textarea'), l = e.target.closest('a, button, .svc, label');
+        const g = e.target.closest('.g-item, .a-item, .frame'), fld = e.target.closest('input, textarea'), l = e.target.closest('a, button, .svc, label');
         c.classList.toggle('view', !!g); c.classList.toggle('field', !!fld); c.classList.toggle('link', !g && !fld && !!l);
       });
     }
